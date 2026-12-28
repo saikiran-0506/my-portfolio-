@@ -1,0 +1,254 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Cormorant Garamond", Georgia, Cambria, serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    color-scheme: light;
+    background-color: #faf8f4;
+    color: #141311;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  html.dark {
+    color-scheme: dark;
+    background-color: #02040a;
+    color: #f3f6fc;
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: inherit;
+    color: inherit;
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-display);
+  }
+
+  button,
+  a,
+  input,
+  textarea,
+  select {
+    font-family: inherit;
+  }
+}
+
+/* Sunlit alabaster & starlight sanctuary atmospheric ground */
+.heaven-canvas {
+  background-color: #faf8f4;
+  background-image:
+    radial-gradient(65% 48% at 18% 4%, rgba(255, 249, 232, 0.95) 0%, rgba(255, 249, 232, 0) 70%),
+    radial-gradient(58% 45% at 88% 8%, rgba(219, 232, 250, 0.72) 0%, rgba(219, 232, 250, 0) 72%),
+    radial-gradient(55% 40% at 50% 42%, rgba(244, 234, 212, 0.42) 0%, rgba(244, 234, 212, 0) 76%),
+    radial-gradient(70% 50% at 80% 88%, rgba(224, 234, 248, 0.48) 0%, rgba(224, 234, 248, 0) 74%);
+}
+
+.dark .heaven-canvas {
+  background-color: #02040a;
+  background-image:
+    radial-gradient(64% 48% at 18% 4%, rgba(22, 68, 178, 0.34) 0%, rgba(10, 32, 92, 0.14) 42%, rgba(2, 4, 10, 0) 76%),
+    radial-gradient(56% 44% at 86% 14%, rgba(18, 56, 152, 0.28) 0%, rgba(8, 24, 72, 0.1) 44%, rgba(2, 4, 10, 0) 74%),
+    radial-gradient(62% 46% at 52% 48%, rgba(14, 42, 118, 0.2) 0%, rgba(2, 4, 10, 0) 74%),
+    radial-gradient(70% 50% at 76% 88%, rgba(20, 62, 162, 0.24) 0%, rgba(2, 4, 10, 0) 76%);
+}
+
+/* Soft frosted marble/glass surface (crisp & fast across full-page scroll) */
+.glass-plate {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.88) 0%,
+    rgba(252, 249, 243, 0.78) 100%
+  );
+  border: 1px solid rgba(20, 19, 17, 0.09);
+  box-shadow:
+    0 18px 48px -28px rgba(32, 42, 68, 0.14),
+    0 1px 0 rgba(255, 255, 255, 0.92) inset;
+}
+
+.dark .glass-plate {
+  background: linear-gradient(
+    165deg,
+    rgba(10, 20, 46, 0.78) 0%,
+    rgba(4, 8, 20, 0.84) 100%
+  );
+  border: 1px solid rgba(118, 164, 255, 0.15);
+  box-shadow:
+    0 24px 64px -28px rgba(0, 0, 0, 0.88),
+    0 1px 0 rgba(164, 202, 255, 0.12) inset,
+    0 0 42px -24px rgba(30, 82, 204, 0.35);
+}
+
+/* Lighter real backdrop blur reserved for the hero widget over live sky light */
+.hero-glass {
+  background: rgba(255, 255, 255, 0.76);
+  border: 1px solid rgba(20, 19, 17, 0.09);
+  box-shadow:
+    0 18px 48px -28px rgba(32, 42, 68, 0.14),
+    0 1px 0 rgba(255, 255, 255, 0.9) inset;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.dark .hero-glass {
+  background: linear-gradient(
+    165deg,
+    rgba(9, 19, 44, 0.76) 0%,
+    rgba(3, 7, 18, 0.82) 100%
+  );
+  border: 1px solid rgba(120, 168, 255, 0.18);
+  box-shadow:
+    0 26px 68px -28px rgba(0, 0, 0, 0.88),
+    0 1px 0 rgba(176, 210, 255, 0.14) inset,
+    0 0 56px -22px rgba(28, 86, 214, 0.42);
+}
+
+/* Subtle cursor light sheen on interactive monograph cards */
+.sheen-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.sheen-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 280ms cubic-bezier(0.16, 1, 0.3, 1);
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 20%),
+    rgba(255, 245, 220, 0.55),
+    transparent 65%
+  );
+}
+
+.dark .sheen-card::before {
+  background: radial-gradient(
+    460px circle at var(--mx, 50%) var(--my, 20%),
+    rgba(38, 102, 235, 0.24),
+    rgba(14, 48, 134, 0.09) 38%,
+    transparent 68%
+  );
+}
+
+.sheen-card:hover::before {
+  opacity: 1;
+}
+
+/* Delicate drafting hairline background for interactive sketch */
+.ethereal-grid {
+  background-image:
+    linear-gradient(to right, rgba(164, 126, 59, 0.09) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(164, 126, 59, 0.09) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.dark .ethereal-grid {
+  background-image:
+    linear-gradient(to right, rgba(96, 148, 255, 0.09) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(96, 148, 255, 0.09) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+@keyframes marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 42s linear infinite;
+}
+
+.marquee-wrapper:hover .animate-marquee {
+  animation-play-state: paused;
+}
+
+@keyframes soft-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.hero-rise {
+  animation: soft-rise 850ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.hero-rise-delay-1 {
+  animation: soft-rise 900ms cubic-bezier(0.16, 1, 0.3, 1) 110ms both;
+}
+
+.hero-rise-delay-2 {
+  animation: soft-rise 950ms cubic-bezier(0.16, 1, 0.3, 1) 210ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-marquee,
+  .hero-rise,
+  .hero-rise-delay-1,
+  .hero-rise-delay-2 {
+    animation: none;
+  }
+}
+
+@page {
+  size: letter;
+  margin: 0.45in;
+}
+
+@media print {
+  html,
+  html.dark,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    overflow: visible !important;
+  }
+
+  body * {
+    visibility: hidden;
+  }
+
+  #ats-resume-sheet,
+  #ats-resume-sheet * {
+    visibility: visible;
+  }
+
+  #ats-resume-sheet {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}
+
