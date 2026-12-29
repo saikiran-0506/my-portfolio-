@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState, type MouseEvent } from 'react';
-import { ArrowDownRight, ArrowUpRight, FileText, Moon, Sun } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
+import { ArrowDownRight, ArrowUpRight, FileText, Moon, Search, Sun } from 'lucide-react';
 import {
   CERTIFICATIONS,
   EDUCATION,
@@ -21,6 +21,7 @@ import ResumeModal from './components/ResumeModal';
 import SandboxSection, { type SandboxTab } from './components/SandboxSection';
 import QuestionGamesSection from './components/QuestionGamesSection';
 import QuotesBand from './components/QuotesBand';
+import CommandPalette from './components/CommandPalette';
 import ContactSection from './components/ContactSection';
 
 const THEME_KEY = 'sai_kiran_portfolio_theme_v2';
@@ -41,6 +42,46 @@ export default function App() {
   const [sandboxTab, setSandboxTab] = useState<SandboxTab>('recovery');
   const [activeSkillId, setActiveSkillId] = useState<string | null>(null);
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const veilRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const handleKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, []);
+
+  useEffect(() => {
+    const veil = veilRef.current;
+    if (!veil) return;
+    const prefersReduced =
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+
+    let rafId = 0;
+    let nextX = 0;
+    let nextY = 0;
+    const handlePointer = (e: PointerEvent) => {
+      nextX = e.clientX;
+      nextY = e.clientY;
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        veil.style.setProperty('--sky-x', `${nextX}px`);
+        veil.style.setProperty('--sky-y', `${nextY}px`);
+        rafId = 0;
+      });
+    };
+    window.addEventListener('pointermove', handlePointer, { passive: true });
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('pointermove', handlePointer);
+    };
+  }, []);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -87,7 +128,13 @@ export default function App() {
   }, [activeSkillId]);
 
   return (
-    <div className="heaven-canvas min-h-screen text-[#141311] transition-colors duration-300 dark:text-[#f3f6fc]">
+    <div className="heaven-canvas relative min-h-screen text-[#141311] transition-colors duration-300 dark:text-[#f3f6fc]">
+      {/* Global ambient sapphire moonlight veil following pointer without React re-renders */}
+      <div
+        ref={veilRef}
+        aria-hidden="true"
+        className="sky-veil pointer-events-none fixed inset-0 z-0"
+      />
       {/* Strict 3-zone Top Bar Contract with whisper-thin reading progress line */}
       <header className="sticky top-0 z-40 border-b border-stone-900/10 bg-[#faf8f4]/90 backdrop-blur-sm dark:border-blue-300/12 dark:bg-[#02040a]/85">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-8 px-6 lg:px-8">
@@ -152,7 +199,7 @@ export default function App() {
         />
       </header>
 
-      <main id="top">
+      <main id="top" className="relative z-10">
         {/* Celestial Split-Screen Hero with live silk ribbon & constellation canvas */}
         <section className="relative overflow-hidden">
           <CelestialBackdrop darkMode={darkMode} />
@@ -208,39 +255,51 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* Edition Atmosphere Switch (Midnight / Alabaster) */}
-                <div className="mt-10 flex items-center gap-3 border-t border-stone-900/10 pt-5 dark:border-blue-300/12">
-                  <span className="text-xs font-medium text-stone-500 dark:text-slate-400">
-                    Edition
-                  </span>
-                  <div className="inline-flex items-center gap-1 rounded-lg border border-stone-900/10 bg-white/75 p-1 dark:border-blue-300/15 dark:bg-[#081228]/80">
-                    <button
-                      type="button"
-                      onClick={() => setDarkMode(true)}
-                      aria-pressed={darkMode}
-                      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
-                        darkMode
-                          ? 'bg-[#1d4ed8]/45 text-blue-50 shadow-sm ring-1 ring-blue-400/35'
-                          : 'text-stone-600 hover:text-stone-950 dark:text-slate-400 dark:hover:text-blue-100'
-                      }`}
-                    >
-                      <Moon className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Midnight</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setDarkMode(false)}
-                      aria-pressed={!darkMode}
-                      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
-                        !darkMode
-                          ? 'bg-white text-stone-950 shadow-sm'
-                          : 'text-stone-600 hover:text-stone-950 dark:text-slate-400 dark:hover:text-blue-100'
-                      }`}
-                    >
-                      <Sun className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Alabaster</span>
-                    </button>
+                {/* Edition Atmosphere Switch (Midnight / Alabaster) + Quick Palette trigger */}
+                <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-stone-900/10 pt-5 dark:border-blue-300/12">
+                  <div className="flex items-center gap-3">
+                    <span className="text-xs font-medium text-stone-500 dark:text-slate-400">
+                      Edition
+                    </span>
+                    <div className="inline-flex items-center gap-1 rounded-lg border border-stone-900/10 bg-white/75 p-1 dark:border-blue-300/15 dark:bg-[#081228]/80">
+                      <button
+                        type="button"
+                        onClick={() => setDarkMode(true)}
+                        aria-pressed={darkMode}
+                        className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                          darkMode
+                            ? 'bg-[#1d4ed8]/45 text-blue-50 shadow-sm ring-1 ring-blue-400/35'
+                            : 'text-stone-600 hover:text-stone-950 dark:text-slate-400 dark:hover:text-blue-100'
+                        }`}
+                      >
+                        <Moon className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Midnight</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDarkMode(false)}
+                        aria-pressed={!darkMode}
+                        className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                          !darkMode
+                            ? 'bg-white text-stone-950 shadow-sm'
+                            : 'text-stone-600 hover:text-stone-950 dark:text-slate-400 dark:hover:text-blue-100'
+                        }`}
+                      >
+                        <Sun className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Alabaster</span>
+                      </button>
+                    </div>
                   </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setPaletteOpen(true)}
+                    className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg border border-stone-900/10 bg-white/75 px-3 py-1.5 text-xs font-medium text-stone-600 transition-colors hover:border-[#1e3a8a] hover:text-stone-950 dark:border-blue-300/15 dark:bg-[#081228]/80 dark:text-slate-300 dark:hover:border-blue-400/45 dark:hover:text-blue-50"
+                  >
+                    <Search className="h-3.5 w-3.5 opacity-75" aria-hidden="true" />
+                    <span>Quick Jump</span>
+                    <kbd className="font-mono text-[10px] opacity-65">⌘K</kbd>
+                  </button>
                 </div>
               </div>
 
@@ -253,7 +312,7 @@ export default function App() {
             <div className="mt-10 grid grid-cols-2 gap-8 border-t border-stone-900/10 pt-7 md:grid-cols-4 dark:border-white/10">
               {PROOF_METRICS.map((metric) => (
                 <div key={metric.label}>
-                  <p className="font-display text-5xl leading-none font-medium tracking-tight text-stone-950 tabular-nums dark:text-stone-50">
+                  <p className="font-display text-5xl leading-none font-medium tracking-tight text-stone-950 lining-nums tabular-nums dark:text-stone-50">
                     {metric.value}
                   </p>
                   <p className="mt-2 text-sm font-medium text-stone-800 dark:text-stone-200">
@@ -556,7 +615,7 @@ export default function App() {
       </main>
 
       {/* Quiet Alabaster/Starlight Footer */}
-      <footer className="border-t border-stone-900/10 bg-white/55 py-10 dark:border-white/10 dark:bg-black/25">
+      <footer className="relative z-10 border-t border-stone-900/10 bg-white/55 py-10 dark:border-white/10 dark:bg-black/25">
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-6 text-xs text-stone-500 sm:flex-row sm:items-center lg:px-8 dark:text-stone-400">
           <p>
             © {new Date().getFullYear()} {PROFILE.fullName} · {PROFILE.location}
@@ -601,6 +660,15 @@ export default function App() {
         onOpenSandbox={handleOpenSandbox}
       />
       <ResumeModal open={resumeOpen} onClose={() => setResumeOpen(false)} />
+      <CommandPalette
+        open={paletteOpen}
+        darkMode={darkMode}
+        onClose={() => setPaletteOpen(false)}
+        onToggleTheme={() => setDarkMode((prev) => !prev)}
+        onOpenResume={() => setResumeOpen(true)}
+        onSelectProject={(project) => setSelectedProject(project)}
+        onOpenSandbox={handleOpenSandbox}
+      />
     </div>
   );
 }

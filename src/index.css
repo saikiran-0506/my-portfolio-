@@ -62,6 +62,16 @@
     radial-gradient(70% 50% at 76% 88%, rgba(20, 62, 162, 0.24) 0%, rgba(2, 4, 10, 0) 76%);
 }
 
+/* Soft ambient sapphire moonlight following cursor across the entire canvas */
+.dark .sky-veil {
+  background: radial-gradient(
+    680px circle at var(--sky-x, 50vw) var(--sky-y, 28vh),
+    rgba(30, 92, 232, 0.12),
+    rgba(12, 40, 118, 0.05) 40%,
+    transparent 70%
+  );
+}
+
 /* Soft frosted marble/glass surface (crisp & fast across full-page scroll) */
 .glass-plate {
   background: linear-gradient(

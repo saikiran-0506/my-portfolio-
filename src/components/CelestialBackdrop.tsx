@@ -36,7 +36,19 @@ export default function CelestialBackdrop({ darkMode }: CelestialBackdropProps) 
 
     const pointer = { x: -1000, y: -1000, active: false };
     const nodes: StarNode[] = [];
-    const NODE_COUNT = 38;
+    const NODE_COUNT = 44;
+
+    interface ShootingStar {
+      x: number;
+      y: number;
+      vx: number;
+      vy: number;
+      len: number;
+      life: number;
+      maxLife: number;
+    }
+    const meteors: ShootingStar[] = [];
+    let nextMeteorAt = 2.6;
 
     const seedNodes = () => {
       nodes.length = 0;
@@ -47,7 +59,7 @@ export default function CelestialBackdrop({ darkMode }: CelestialBackdropProps) 
           y: Math.random() * height,
           vx: (Math.random() - 0.5) * 0.16,
           vy: (Math.random() - 0.5) * 0.14,
-          radius: 1.1 + Math.random() * 1.6,
+          radius: 1.0 + Math.random() * 1.75,
           phase: Math.random() * Math.PI * 2,
           tint: tintRoll === 0 ? 'gold' : tintRoll === 1 ? 'sapphire' : 'pearl',
         });
@@ -89,12 +101,25 @@ export default function CelestialBackdrop({ darkMode }: CelestialBackdropProps) 
         else ctx.lineTo(x, y);
       }
       ctx.strokeStyle = glowColor;
-      ctx.lineWidth = lineWidth * 8;
+      ctx.lineWidth = lineWidth * 9;
       ctx.lineCap = 'round';
       ctx.stroke();
 
       ctx.strokeStyle = strokeColor;
       ctx.lineWidth = lineWidth;
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    const drawDiamondGlint = (x: number, y: number, size: number, color: string) => {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 0.85;
+      ctx.beginPath();
+      ctx.moveTo(x - size, y);
+      ctx.lineTo(x + size, y);
+      ctx.moveTo(x, y - size);
+      ctx.lineTo(x, y + size);
       ctx.stroke();
       ctx.restore();
     };
@@ -106,43 +131,111 @@ export default function CelestialBackdrop({ darkMode }: CelestialBackdropProps) 
 
       // Living deep-dark-blue sky sheen where moonlight / cursor light falls
       if (isDark) {
-        const lightX = pointer.active ? pointer.x : width * (0.28 + Math.sin(t * 0.18) * 0.1);
-        const lightY = pointer.active ? pointer.y : height * (0.24 + Math.cos(t * 0.14) * 0.08);
+        const lightX = pointer.active ? pointer.x : width * (0.28 + Math.sin(t * 0.18) * 0.11);
+        const lightY = pointer.active ? pointer.y : height * (0.22 + Math.cos(t * 0.14) * 0.08);
         const pool = ctx.createRadialGradient(
           lightX,
           lightY,
           0,
           lightX,
           lightY,
-          Math.max(width, height) * 0.42
+          Math.max(width, height) * 0.46
         );
-        pool.addColorStop(0, 'rgba(28, 88, 224, 0.24)');
-        pool.addColorStop(0.35, 'rgba(14, 48, 134, 0.14)');
-        pool.addColorStop(0.7, 'rgba(6, 20, 62, 0.05)');
+        pool.addColorStop(0, 'rgba(34, 102, 245, 0.28)');
+        pool.addColorStop(0.32, 'rgba(16, 56, 152, 0.16)');
+        pool.addColorStop(0.68, 'rgba(6, 22, 68, 0.06)');
         pool.addColorStop(1, 'rgba(2, 4, 10, 0)');
         ctx.fillStyle = pool;
         ctx.fillRect(0, 0, width, height);
 
+        // Secondary calm horizon glow on upper-right
+        const rightPool = ctx.createRadialGradient(
+          width * 0.84,
+          height * 0.18,
+          0,
+          width * 0.84,
+          height * 0.18,
+          width * 0.42
+        );
+        rightPool.addColorStop(0, 'rgba(42, 106, 238, 0.16)');
+        rightPool.addColorStop(1, 'rgba(2, 4, 10, 0)');
+        ctx.fillStyle = rightPool;
+        ctx.fillRect(0, 0, width, height);
+
         drawRibbon(
           t,
-          height * 0.28,
-          38,
-          0.0031,
+          height * 0.24,
+          42,
+          0.0029,
           0.22,
-          'rgba(96, 152, 255, 0.26)',
-          'rgba(28, 82, 208, 0.075)',
-          1.1
+          'rgba(104, 162, 255, 0.28)',
+          'rgba(30, 88, 220, 0.085)',
+          1.15
         );
         drawRibbon(
-          t + 2.2,
-          height * 0.66,
-          44,
-          0.0026,
-          -0.18,
-          'rgba(74, 128, 240, 0.2)',
-          'rgba(18, 56, 156, 0.065)',
-          1
+          t + 1.4,
+          height * 0.46,
+          30,
+          0.0036,
+          0.14,
+          'rgba(128, 184, 255, 0.16)',
+          'rgba(22, 72, 192, 0.05)',
+          0.9
         );
+        drawRibbon(
+          t + 2.4,
+          height * 0.68,
+          46,
+          0.0025,
+          -0.18,
+          'rgba(78, 134, 246, 0.22)',
+          'rgba(18, 56, 156, 0.07)',
+          1.05
+        );
+
+        // Delicate occasional shooting stars across the midnight sky
+        if (!prefersReduced && t >= nextMeteorAt && meteors.length < 2) {
+          meteors.push({
+            x: width * (0.12 + Math.random() * 0.62),
+            y: height * (0.04 + Math.random() * 0.26),
+            vx: 6.5 + Math.random() * 3.5,
+            vy: 2.2 + Math.random() * 1.4,
+            len: 90 + Math.random() * 70,
+            life: 0,
+            maxLife: 46,
+          });
+          nextMeteorAt = t + 3.8 + Math.random() * 4.5;
+        }
+
+        for (let m = meteors.length - 1; m >= 0; m -= 1) {
+          const s = meteors[m];
+          s.x += s.vx;
+          s.y += s.vy;
+          s.life += 1;
+          const progress = s.life / s.maxLife;
+          const fade = Math.sin(progress * Math.PI);
+          const mag = Math.hypot(s.vx, s.vy);
+          const tx = s.x - (s.vx / mag) * s.len;
+          const ty = s.y - (s.vy / mag) * s.len;
+
+          const grad = ctx.createLinearGradient(s.x, s.y, tx, ty);
+          grad.addColorStop(0, `rgba(216, 236, 255, ${(0.88 * fade).toFixed(3)})`);
+          grad.addColorStop(0.35, `rgba(96, 165, 250, ${(0.45 * fade).toFixed(3)})`);
+          grad.addColorStop(1, 'rgba(29, 78, 216, 0)');
+          ctx.save();
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 1.6;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(s.x, s.y);
+          ctx.lineTo(tx, ty);
+          ctx.stroke();
+          ctx.restore();
+
+          if (s.life >= s.maxLife) {
+            meteors.splice(m, 1);
+          }
+        }
       } else {
         drawRibbon(
           t,
@@ -167,7 +260,7 @@ export default function CelestialBackdrop({ darkMode }: CelestialBackdropProps) 
       }
 
       // Soft constellation graph nodes & whisper-thin connecting hairlines
-      const maxLinkDist = 148;
+      const maxLinkDist = 152;
       for (let i = 0; i < nodes.length; i += 1) {
         const a = nodes[i];
         if (!prefersReduced) {
@@ -185,12 +278,12 @@ export default function CelestialBackdrop({ darkMode }: CelestialBackdropProps) 
           const dy = a.y - b.y;
           const dist = Math.hypot(dx, dy);
           if (dist < maxLinkDist) {
-            const alpha = (1 - dist / maxLinkDist) * (isDark ? 0.18 : 0.11);
+            const alpha = (1 - dist / maxLinkDist) * (isDark ? 0.2 : 0.11);
             ctx.beginPath();
             ctx.moveTo(a.x, a.y);
             ctx.lineTo(b.x, b.y);
             ctx.strokeStyle = isDark
-              ? `rgba(110, 158, 248, ${alpha.toFixed(3)})`
+              ? `rgba(116, 166, 255, ${alpha.toFixed(3)})`
               : `rgba(128, 102, 58, ${alpha.toFixed(3)})`;
             ctx.lineWidth = 0.75;
             ctx.stroke();
@@ -201,29 +294,29 @@ export default function CelestialBackdrop({ darkMode }: CelestialBackdropProps) 
           const pdx = a.x - pointer.x;
           const pdy = a.y - pointer.y;
           const pdist = Math.hypot(pdx, pdy);
-          if (pdist < 165) {
-            const pAlpha = (1 - pdist / 165) * (isDark ? 0.42 : 0.22);
+          if (pdist < 175) {
+            const pAlpha = (1 - pdist / 175) * (isDark ? 0.48 : 0.22);
             ctx.beginPath();
             ctx.moveTo(a.x, a.y);
             ctx.lineTo(pointer.x, pointer.y);
             ctx.strokeStyle = isDark
-              ? `rgba(120, 174, 255, ${pAlpha.toFixed(3)})`
+              ? `rgba(130, 186, 255, ${pAlpha.toFixed(3)})`
               : `rgba(30, 64, 175, ${pAlpha.toFixed(3)})`;
-            ctx.lineWidth = 0.9;
+            ctx.lineWidth = 0.95;
             ctx.stroke();
           }
         }
 
-        const twinkle = 0.55 + 0.45 * Math.sin(t * 1.4 + a.phase);
+        const twinkle = 0.55 + 0.45 * Math.sin(t * 1.45 + a.phase);
         ctx.beginPath();
         ctx.arc(a.x, a.y, a.radius, 0, Math.PI * 2);
         if (isDark) {
           ctx.fillStyle =
             a.tint === 'gold'
-              ? `rgba(186, 214, 255, ${(0.82 * twinkle).toFixed(3)})`
+              ? `rgba(196, 222, 255, ${(0.88 * twinkle).toFixed(3)})`
               : a.tint === 'sapphire'
-                ? `rgba(88, 148, 255, ${(0.88 * twinkle).toFixed(3)})`
-                : `rgba(232, 240, 255, ${(0.64 * twinkle).toFixed(3)})`;
+                ? `rgba(92, 156, 255, ${(0.9 * twinkle).toFixed(3)})`
+                : `rgba(235, 244, 255, ${(0.68 * twinkle).toFixed(3)})`;
         } else {
           ctx.fillStyle =
             a.tint === 'gold'
@@ -233,6 +326,15 @@ export default function CelestialBackdrop({ darkMode }: CelestialBackdropProps) 
                 : `rgba(120, 114, 102, ${(0.24 * twinkle).toFixed(3)})`;
         }
         ctx.fill();
+
+        if (isDark && a.radius > 2.1 && twinkle > 0.78) {
+          drawDiamondGlint(
+            a.x,
+            a.y,
+            5.5 + twinkle * 2.5,
+            `rgba(186, 218, 255, ${(0.42 * twinkle).toFixed(3)})`
+          );
+        }
       }
     };
 
